@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wayzi: Real Trip Costs from Real Travelers</title>
+<style>
+:root{--bg:#f7f8f8;--card:#fff;--ink:#0f1b24;--mut:#5b6873;--line:#e2e6e9;--brand:#0b5c52;--brand-d:#08443d;--accent:#b4561f;--soft:#eef4f3;--warn:#a5281b;--warnbg:#fbeeec;--navy:#0e1f2b}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-decoration:none}
+header{position:sticky;top:0;z-index:20;background:#fffffff5;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.bar{max-width:1160px;margin:auto;display:flex;align-items:center;gap:24px;padding:0 24px;min-height:64px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:700;letter-spacing:-.04em;color:var(--ink);display:flex;align-items:center;gap:9px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--brand);color:#fff;font-style:normal;font-size:15px;display:flex;align-items:center;justify-content:center}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto;align-self:stretch}
+nav a{display:flex;align-items:center;padding:0 11px;color:var(--mut);font-weight:500;font-size:14px;border-bottom:2px solid transparent;margin-bottom:-1px}
+nav a:hover{color:var(--ink)}nav a.on{color:var(--ink);border-bottom-color:var(--brand)}
+main{max-width:1160px;margin:auto;padding:32px 24px 72px;min-height:70vh}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.025em;font-weight:650;margin:0 0 10px}
+h2{margin:40px 0 16px;font-size:20px;letter-spacing:-.015em;font-weight:650}h3{margin:0 0 4px;font-size:16px;font-weight:600}
+.mut{color:var(--mut)}.small{font-size:13px}
+.eyebrow{font-size:11.5px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);font-weight:600}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:center;background:var(--navy);color:#fff;border-radius:16px;padding:52px}
+.hero h1{font-size:44px;line-height:1.1;font-weight:650;margin:12px 0 16px}
+.hero p{color:#b8c6cf;font-size:16px;max-width:480px;margin:0 0 24px}
+.hero .eyebrow{color:#7fd0c2}.hero .panel .eyebrow{color:var(--mut)}
+.finder{display:flex;gap:8px;max-width:460px}.finder input{border:0;padding:12px 14px}.finder button{white-space:nowrap}
+.hero .links{margin-top:18px;display:flex;gap:20px;flex-wrap:wrap}
+.link{background:none;border:0;padding:0;color:#d7e2e8;font-weight:500;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.link:hover{background:none;color:#fff}
+.panel{background:#fff;color:var(--ink);border-radius:12px;padding:22px}
+.panel .big{font-size:32px;font-weight:650;letter-spacing:-.03em;line-height:1.2}
+.meter{margin-top:12px;font-size:13px}.meter div{display:flex;justify-content:space-between}
+.meter span.t{display:block;height:5px;border-radius:9px;background:var(--line);margin-top:4px}.meter span.f{display:block;height:5px;border-radius:9px;background:var(--brand)}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);background:#fff;border-radius:12px;margin-top:16px}
+.metrics>div{padding:18px 22px;border-left:1px solid var(--line)}.metrics>div:first-child{border:0}.metrics b{display:block;font-size:24px;font-weight:650;letter-spacing:-.02em}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;overflow-wrap:anywhere}
+a.card{color:inherit;transition:border-color .15s}a.card:hover{border-color:var(--brand)}
+.num{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:22px}
+.circle{display:flex;flex-direction:column;gap:8px;transition:border-color .15s,box-shadow .15s}
+.circle:hover{border-color:#b9c4ca;box-shadow:0 8px 24px #0f1b2412}
+.circle h3{font-size:19px;letter-spacing:-.015em}.circle h3 a{color:var(--ink)}
+.circle .price{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.price b{display:block;font-size:21px;font-weight:650;letter-spacing:-.02em}
+.circle .row{margin-top:auto;padding-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.between{justify-content:space-between}
+button,.btn{font:inherit;font-size:14px;font-weight:550;cursor:pointer;border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:8px;padding:8px 16px;display:inline-block}
+button:hover,.btn:hover{background:var(--brand-d)}
+button.alt,.btn.alt{background:#fff;color:var(--ink);border-color:#cfd6da}
+button.alt:hover,.btn.alt:hover{background:var(--bg);border-color:#aab5bc}
+button.warn{background:#fff;color:var(--warn);border-color:#e4b7b2}button.warn:hover{background:var(--warnbg)}
+button.sm,.btn.sm{padding:4px 12px;font-size:13px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #3b9b8d;outline-offset:2px}
+input,select,textarea{font:inherit;font-size:14px;width:100%;padding:9px 12px;border:1px solid #cfd6da;border-radius:8px;background:#fff;color:var(--ink)}
+label{display:block;font-size:12.5px;font-weight:550;color:#34434e;margin-bottom:12px}label input,label select,label textarea{margin-top:5px;font-weight:400}
+.form{display:grid;gap:0 16px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.full{grid-column:1/-1}
+.tag{display:inline-block;background:var(--soft);color:var(--brand);border-radius:5px;padding:1px 8px;font-size:11.5px;font-weight:600}
+.tag.o{background:#fbf0e8;color:#94461a}.tag.r{background:var(--warnbg);color:var(--warn)}.tag.g{background:#eef0f2;color:#56636d}
+.post.scam{border-left:3px solid var(--warn)}
+.post img{max-width:100%;max-height:360px;border-radius:8px;margin-top:10px;display:block}
+.stack{display:grid;gap:12px}
+.stats{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.stat{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:12.5px;color:var(--mut);background:#fff}.stat b{display:block;font-size:22px;color:var(--ink);font-weight:650;letter-spacing:-.02em}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:14px}th,td{border:1px solid var(--line);padding:11px 14px;text-align:left;vertical-align:top}th{background:var(--bg);font-weight:600}
+.scroll{overflow-x:auto}
+.avatar{width:64px;height:64px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:600;object-fit:cover;margin-right:8px}
+.verdict{padding:16px 18px;border-radius:10px;margin-top:14px;font-weight:600;border-left:3px solid currentColor}
+.good{background:#e9f5ee;color:#17603a}.mid{background:#fdf5e3;color:#7d5200}.bad{background:var(--warnbg);color:var(--warn)}
+.note{border-left:3px solid #d9a521;background:#fcf7e8;border-radius:6px;padding:8px 14px;font-size:12.5px;margin-bottom:20px;color:#5c4a12}
+.flash{outline:2px solid var(--accent)}
+footer{border-top:1px solid var(--line);background:#fff;font-size:13px;color:var(--mut)}footer div{max-width:1160px;margin:auto;padding:24px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:14px;padding:11px 20px;border-radius:8px;display:none;z-index:50;max-width:90%}
+dialog{border:0;border-radius:14px;padding:26px;width:min(640px,94vw);max-height:90vh;box-shadow:0 30px 80px #0005}
+dialog::backdrop{background:#0e1f2b99}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:28px;padding:28px 22px}.hero h1{font-size:32px}}
+@media(max-width:700px){.bar{gap:0;padding:8px 16px 0;min-height:0}nav{margin-left:0;width:100%;flex-wrap:nowrap;overflow-x:auto;height:42px}nav a{white-space:nowrap}main{padding:20px 16px 56px}h1{font-size:25px}.metrics{grid-template-columns:1fr}.metrics>div{border-left:0;border-top:1px solid var(--line)}.finder{flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="logo" href="#home"><i>w</i>wayzi</a>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#circles">Circles</a><a href="#search">Budget Search</a><a href="#compare">Compare</a>
+    <a href="#check">Price &amp; Quote Check</a><a href="#trips">My Trips</a><a href="#profile">Profile</a>
+  </nav>
+</div></header>
+<main id="app"></main>
+<footer><div><b>wayzi</b> &nbsp;·&nbsp; Real trip costs from real travelers &nbsp;·&nbsp; Prototype: posts, comments and Circles are shared publicly.</div></footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+"use strict";
+/* ---------- Supabase: paste your two values here ---------- */
+const SUPABASE_URL="https://nxmozjbtdzgrdqiimgld.supabase.co";
+const SUPABASE_KEY="sb_publishable_GBv3RQDnELXuT2acPs8ThQ_4cxNMSOz"; // publishable (or anon) key only, never the secret key
+/* ---------- Destination list. Costs, prices and warnings come only from user posts. ---------- */
+// name|state|region|best months|top places
+const CITY_ROWS = `
+Jaipur|Rajasthan|North|Oct–Mar|Amber Fort, Hawa Mahal, City Palace
+Udaipur|Rajasthan|North|Sep–Mar|Lake Pichola, City Palace, Sajjangarh
+Jodhpur|Rajasthan|North|Oct–Mar|Mehrangarh Fort, Clock Tower, Jaswant Thada
+Jaisalmer|Rajasthan|North|Nov–Feb|Jaisalmer Fort, Sam Dunes, Gadisar Lake
+Delhi|Delhi|North|Oct–Mar|Red Fort, Qutub Minar, Humayun's Tomb
+Agra|Uttar Pradesh|North|Oct–Mar|Taj Mahal, Agra Fort, Mehtab Bagh
+Varanasi|Uttar Pradesh|North|Oct–Mar|Dashashwamedh Ghat, Kashi Vishwanath, Sarnath
+Lucknow|Uttar Pradesh|North|Oct–Mar|Bara Imambara, Rumi Darwaza, Hazratganj
+Amritsar|Punjab|North|Oct–Mar|Golden Temple, Jallianwala Bagh, Wagah Border
+Shimla|Himachal Pradesh|North|Mar–Jun|Mall Road, Jakhoo Temple, Kufri
+Manali|Himachal Pradesh|North|Oct–Jun|Solang Valley, Hadimba Temple, Old Manali
+Dharamshala|Himachal Pradesh|North|Mar–Jun|McLeod Ganj, Triund, Bhagsu Falls
+Kasol|Himachal Pradesh|North|Mar–Jun|Parvati River, Chalal, Kheerganga
+Rishikesh|Uttarakhand|North|Sep–Apr|Laxman Jhula area, Triveni Ghat, Beatles Ashram
+Nainital|Uttarakhand|North|Mar–Jun|Naini Lake, Snow View, Tiffin Top
+Srinagar|Jammu & Kashmir|North|Apr–Oct|Dal Lake, Mughal Gardens, Shankaracharya Temple
+Leh|Ladakh|North|Jun–Sep|Pangong Tso, Nubra Valley, Thiksey Monastery
+Mumbai|Maharashtra|West|Nov–Feb|Gateway of India, Marine Drive, Elephanta Caves
+Pune|Maharashtra|West|Jul–Feb|Shaniwar Wada, Sinhagad, Aga Khan Palace
+Lonavala|Maharashtra|West|Jun–Feb|Tiger Point, Bhushi Dam, Karla Caves
+Goa|Goa|West|Nov–Feb|Palolem, Fort Aguada, Old Goa
+Ahmedabad|Gujarat|West|Nov–Feb|Sabarmati Ashram, Adalaj Stepwell, Manek Chowk
+Kutch|Gujarat|West|Nov–Feb|White Rann, Kalo Dungar, Bhuj
+Bengaluru|Karnataka|South|Oct–Feb|Lalbagh, Cubbon Park, Bangalore Palace
+Mysuru|Karnataka|South|Oct–Feb|Mysore Palace, Chamundi Hills, Brindavan Gardens
+Hampi|Karnataka|South|Oct–Feb|Virupaksha Temple, Vittala Temple, Matanga Hill
+Coorg|Karnataka|South|Oct–Mar|Abbey Falls, Raja's Seat, Dubare
+Gokarna|Karnataka|South|Oct–Mar|Om Beach, Kudle Beach, Mahabaleshwar Temple
+Hyderabad|Telangana|South|Oct–Feb|Charminar, Golconda Fort, Hussain Sagar
+Chennai|Tamil Nadu|South|Nov–Feb|Marina Beach, Kapaleeshwarar Temple, Mahabalipuram
+Ooty|Tamil Nadu|South|Oct–Jun|Botanical Garden, Ooty Lake, Doddabetta
+Madurai|Tamil Nadu|South|Oct–Mar|Meenakshi Temple, Thirumalai Palace, Gandhi Museum
+Pondicherry|Puducherry|South|Oct–Mar|White Town, Promenade Beach, Auroville
+Kochi|Kerala|South|Oct–Mar|Fort Kochi, Mattancherry, Cherai Beach
+Munnar|Kerala|South|Sep–Mar|Tea Museum, Eravikulam, Mattupetty Dam
+Alleppey|Kerala|South|Oct–Feb|Backwaters, Alappuzha Beach, Marari
+Kolkata|West Bengal|East|Oct–Feb|Victoria Memorial, Howrah Bridge, Park Street
+Darjeeling|West Bengal|East|Mar–May|Tiger Hill, Batasia Loop, Peace Pagoda
+Puri|Odisha|East|Oct–Feb|Jagannath Temple, Puri Beach, Konark
+Gangtok|Sikkim|Northeast|Mar–Jun|MG Marg, Tsomgo Lake, Rumtek
+Shillong|Meghalaya|Northeast|Oct–May|Umiam Lake, Elephant Falls, Laitlum
+Guwahati|Assam|Northeast|Oct–Apr|Kamakhya Temple, Umananda, Brahmaputra cruise
+Tawang|Arunachal Pradesh|Northeast|Mar–Oct|Tawang Monastery, Sela Pass, Madhuri Lake
+Bhopal|Madhya Pradesh|Central|Oct–Mar|Upper Lake, Sanchi, Bhimbetka
+Khajuraho|Madhya Pradesh|Central|Oct–Mar|Western Temples, Raneh Falls, Panna
+Havelock Island|Andaman & Nicobar|Islands|Nov–Apr|Radhanagar Beach, Elephant Beach, Kalapathar`.trim();
+
+const PRICE_ITEMS = {auto:{label:"Auto ride (about 3 km)"},cab:{label:"Cab for a full day"},meal:{label:"Simple local meal (1 person)"},room:{label:"Budget room (1 night)"},scooter:{label:"Scooter rental (1 day)"},guide:{label:"Local guide (half day)"},water:{label:"Water bottle (1 litre)"}};
+const TYPES = {trip:"Trip budget",food:"Food spot",stay:"Stay",review:"Review",scam:"Scam warning",now:"Right Now",photo:"Photo",price:"Price paid"};
+const PARTS = {travel:"Local travel",stay:"Stay",food:"Food",activity:"Entry & activities",other:"Other"};
+
+/* ---------- State ---------- */
+const KEY="wayzi_v2", OLD_KEY="wayzi_v1", DAY=864e5;
+const fresh=()=>({user:{name:"Traveler",home:"",bio:"",localOf:"",photo:""},circles:[],joined:[],posts:[],likes:[],comments:{},trips:[]});
+let state=fresh(), canSave=true;
+try{const s=JSON.parse(localStorage.getItem(KEY)||localStorage.getItem(OLD_KEY)); if(s) state=Object.assign(fresh(),s,{circles:[],posts:[],comments:{}});}catch(e){canSave=false}
+const personal=()=>{const {circles,posts,comments,...mine}=state;return mine};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(personal()));canSave=true;return true}catch(e){canSave=false;toast("Could not save: browser storage is full or blocked");return false}}
+
+const slug=s=>s.trim().toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu,"-").replace(/^-|-$/g,"");
+const iso=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const seedCircles=CITY_ROWS.split("\n").map(row=>{
+  const [name,st,region,best,places]=row.split("|");
+  return {id:slug(name),name,state:st,region,best,places:places.split(", "),pro:"",con:"",risk:"",desc:`Best in ${best}.`};
+});
+
+/* ---------- Helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const inr=n=>"₹"+Math.round(n).toLocaleString("en-IN");
+const circles=()=>[...state.circles,...seedCircles];
+const circle=id=>circles().find(c=>c.id===id);
+const posts=()=>[...state.posts].sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0));
+const postsOf=id=>posts().filter(p=>p.circle===id);
+const total=c=>Object.values(c||{}).reduce((a,b)=>a+(+b||0),0);
+const perDay=p=>total(p.costs)/p.days/p.people;
+const median=a=>{const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const daysAgo=d=>Math.round((new Date(iso(Date.now()))-new Date(d))/DAY);
+const ago=d=>{const n=daysAgo(d);return n<=0?"today":n===1?"yesterday":n+" days ago"};
+function summary(id){
+  const all=postsOf(id), trips=all.filter(p=>p.type==="trip");
+  return {all,trips,n:trips.length,
+    day:trips.length?median(trips.map(perDay)):null,
+    latest:trips.length?trips[0].date:null,
+    risks:all.filter(p=>p.type==="scam")};
+}
+const basis=s=>s.n?`${s.n} trip(s); latest ${ago(s.latest)}`:"No trip budgets yet";
+let toastTimer;
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.style.display="none",2600)}
+const opts=(obj,sel)=>Object.entries(obj).map(([k,v])=>`<option value="${esc(k)}"${k===sel?" selected":""}>${esc(v)}</option>`).join("");
+const cityOpts=(sel,blank)=>(blank?`<option value="">${blank}</option>`:"")+[...circles()].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${esc(c.id)}"${c.id===sel?" selected":""}>${esc(c.name)}</option>`).join("");
+function readImage(file,max){return new Promise((ok,no)=>{
+  if(!file) return ok("");
+  const url=URL.createObjectURL(file), img=new Image();
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+    c.width=img.width*k;c.height=img.height*k;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL("image/jpeg",.75))};
+  img.onerror=()=>no(new Error("bad image"));img.src=url;});}
+
+/* ---------- Shared data (Supabase) ---------- */
+let db=null, uid=null, status="loading";
+const str=(v,n)=>String(v??"").slice(0,n);
+const num=v=>{const n=Number(v);return Number.isFinite(n)&&n>0?n:0};
+// Rows are written by other people, so every field is checked before it is shown.
+function cleanPost(r){
+  const d=r.data||{};
+  if(!Object.hasOwn(TYPES,d.type)) return null;
+  const p={id:r.id,mine:r.user_id===uid,ts:num(d.ts),circle:str(d.circle,80),type:d.type,title:str(d.title,80),text:str(d.text,1500),
+    author:str(d.author,40),date:/^\d{4}-\d{2}-\d{2}$/.test(d.date)?d.date:iso(r.created_at),local:d.local===true,
+    photo:/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(d.photo)?d.photo:""};
+  if(p.type==="trip"){
+    p.days=num(d.days);p.people=num(d.people);p.costs={};for(const k in PARTS)p.costs[k]=num(d.costs&&d.costs[k]);
+    if(!(p.days>=1&&p.people>=1&&total(p.costs)>0)) return null;
+  }
+  if(p.type==="price"){p.item=d.item;p.price=num(d.price);if(!Object.hasOwn(PRICE_ITEMS,p.item)||!p.price)return null}
+  return p;
+}
+function cleanCircle(r){
+  const d=r.data||{};
+  if(!r.id||r.id!==slug(r.id)||seedCircles.some(c=>c.id===r.id)) return null;
+  return {id:r.id,mine:r.user_id===uid,name:str(d.name,40),state:str(d.state,40),region:str(d.region,20),best:str(d.best,30),
+    places:(Array.isArray(d.places)?d.places:[]).slice(0,20).map(x=>str(x,60)),pro:"",con:"",risk:"",desc:str(d.desc,200)};
+}
+async function loadShared(){
+  if(!window.supabase||SUPABASE_URL.startsWith("PASTE")){status="off";return render()}
+  try{
+    db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+    let {data:{session}}=await db.auth.getSession();
+    if(!session){const r=await db.auth.signInAnonymously();if(r.error)console.error(r.error);else session=r.data.session}
+    uid=session?session.user.id:null;
+    const get=t=>db.from(t).select("*").order("created_at",{ascending:false}).limit(500);
+    const [c,p,m]=await Promise.all([get("circles"),get("posts"),get("comments")]);
+    const err=c.error||p.error||m.error; if(err) throw err;
+    state.circles=c.data.map(cleanCircle).filter(Boolean);
+    const known=new Set(circles().map(x=>x.id));
+    state.posts=p.data.map(cleanPost).filter(x=>x&&known.has(x.circle));
+    state.comments={};
+    m.data.reverse().forEach(x=>(state.comments[x.post_id]??=[]).push({by:str(x.author,40),text:str(x.body,300)}));
+    status=uid?"ok":"readonly";
+  }catch(e){console.error(e);status="error"}
+  render();
+}
+const NOTES={loading:"Loading shared posts…",off:"Shared database is not connected yet.",
+  readonly:"You can read posts, but posting is unavailable right now.",error:"Could not load shared posts. Please refresh."};
+function canWrite(){if(db&&uid)return true;toast("Posting is unavailable. Refresh and try again.");return false}
+async function write(query){
+  const {error}=await query;
+  if(error){console.error(error);toast("Could not save to the server");return false}
+  return true;
+}
+
+/* ---------- Components ---------- */
+function circleCard(c){
+  const s=summary(c.id), j=state.joined.includes(c.id), url="#c/"+encodeURIComponent(c.id);
+  return `<div class="card circle"><div class="eyebrow">${esc(c.state)}</div>
+  <h3><a href="${url}">${esc(c.name)}</a></h3>
+  <div class="mut small">${c.places.length?esc(c.places.slice(0,2).join(" · ")):"New Circle"}</div>
+  <div class="price"><span class="mut small">Per person per day</span><b>${s.day?inr(s.day):"No data yet"}</b>
+  <span class="mut small">${s.all.length} post(s)${c.best?" · Best "+esc(c.best):""}</span></div>
+  <div class="row"><a class="btn sm" href="${url}">View Circle</a>
+  <button class="sm alt" data-act="join" data-id="${esc(c.id)}">${j?"Joined ✓ (leave)":"Join"}</button></div></div>`;
+}
+function postCard(p,showCircle){
+  const c=circle(p.circle), liked=state.likes.includes(p.id), com=state.comments[p.id]||[], mine=p.mine;
+  const badges=(p.local?'<span class="tag o">Local (self-declared)</span> ':"")+(p.type==="trip"?'<span class="tag">Explorer (self-reported)</span> ':"");
+  const old=p.type==="now"&&daysAgo(p.date)>7;
+  return `<article class="card post ${p.type==="scam"?"scam":""}" id="p-${esc(p.id)}">
+  <div class="row between"><div class="row"><span class="tag ${p.type==="scam"?"r":""}">${TYPES[p.type]}</span>${badges}${old?'<span class="tag g">May be outdated</span>':""}</div>
+  <span class="mut small">${esc(p.author)} · ${esc(p.date)}${showCircle&&c?` · <a href="#c/${encodeURIComponent(c.id)}">${esc(c.name)}</a>`:""}</span></div>
+  <h3 style="margin-top:8px">${esc(p.title)}</h3><div style="white-space:pre-wrap">${esc(p.text)}</div>
+  ${p.photo?`<img src="${esc(p.photo)}" alt="${esc(p.title)}">`:""}
+  ${p.type==="trip"?`<div class="small" style="margin-top:6px"><b>${inr(total(p.costs))}</b> total · ${p.days} day(s) · ${p.people} person(s) · ${inr(perDay(p))} per person per day<br><span class="mut">${Object.entries(p.costs).map(([k,v])=>`${PARTS[k]} ${inr(v)}`).join(" · ")}</span></div>`:""}
+  ${p.type==="price"?`<div class="small"><b>${PRICE_ITEMS[p.item].label}: ${inr(p.price)}</b></div>`:""}
+  <div class="row" style="margin-top:10px">
+   <button class="sm ${liked?"":"alt"}" data-act="like" data-id="${esc(p.id)}">Helpful${liked?" (1)":""}</button>
+   <button class="sm alt" data-act="toggle-com" data-id="${esc(p.id)}">Comments (${com.length})</button>
+   ${p.type==="trip"?`<button class="sm" data-act="copy" data-id="${esc(p.id)}">Copy This Trip</button>`:""}
+   ${mine?`<button class="sm warn" data-act="del-post" data-id="${esc(p.id)}">Delete</button>`:""}
+  </div>
+  <div class="comments" hidden>
+   ${com.map(m=>`<div class="small" style="margin-top:8px"><b>${esc(m.by)}</b>: ${esc(m.text)}</div>`).join("")}
+   <form data-form="comment" data-id="${esc(p.id)}" class="row" style="margin-top:8px;flex-wrap:nowrap"><input name="text" placeholder="Write a comment" required maxlength="300"><button class="sm">Send</button></form>
+  </div></article>`;
+}
+
+/* ---------- Pages ---------- */
+let ui={q:"",region:"",mine:false,type:""};
+const pages={
+home(){
+  const top=state.joined.length?circles().filter(c=>state.joined.includes(c.id)):["jaipur","goa","manali","varanasi","munnar","leh","udaipur","rishikesh"].map(circle);
+  const recent=posts().slice(0,3);
+  const all=posts(), trips=all.filter(p=>p.type==="trip");
+  const ex=trips[0];
+  const panel=ex?`<div class="panel"><div class="row between"><span class="eyebrow">Latest trip shared</span><span class="tag g">${esc(circle(ex.circle).name)}</span></div>
+    <div class="big" style="margin-top:10px">${inr(total(ex.costs))}</div><div class="mut small">${ex.days} days · ${ex.people} traveler(s) · excludes travel to the city</div>
+    ${Object.entries(ex.costs).filter(([k,v])=>v).map(([k,v])=>`<div class="meter"><div><span>${PARTS[k]}</span><b>${inr(v)}</b></div><span class="t"><span class="f" style="width:${Math.round(v/total(ex.costs)*100)}%"></span></span></div>`).join("")}
+    <button class="sm" style="margin-top:18px;width:100%" data-act="copy" data-id="${esc(ex.id)}">Copy this trip</button></div>`
+  :`<div class="panel"><h3>Be the first to share a trip</h3><p style="color:var(--mut)">Post what you actually paid. It becomes a budget others can check and copy.</p><button data-act="new-post">Add your trip</button></div>`;
+  return `<div class="hero"><div><div class="eyebrow">Community travel costs across India</div>
+  <h1>Know what a trip costs before you book it.</h1>
+  <p>Budgets, fair prices and scam warnings, organised by destination and traceable to the posts behind them.</p>
+  <form class="finder" data-form="find"><input name="city" list="citylist" placeholder="Search a destination, e.g. Jaipur" aria-label="Destination" required><button>Explore costs</button></form>
+  <datalist id="citylist">${circles().map(c=>`<option value="${esc(c.name)}">`).join("")}</datalist>
+  <div class="links"><button class="link" data-act="new-post">Share your trip</button><button class="link" data-act="new-circle">Create a Circle</button><a class="link" href="#check">Verify an agency quote</a></div></div>${panel}</div>
+  <div class="metrics"><div><b>${circles().length}</b><span class="mut small">Destination Circles</span></div><div><b>${trips.length}</b><span class="mut small">Trip budgets shared</span></div><div><b>${all.filter(p=>p.type==="scam").length}</b><span class="mut small">Scam warnings reported</span></div></div>
+  <h2>Plan with evidence</h2><div class="grid">
+  ${[["search","Budget Search","Find destinations that fit your total budget."],["compare","Compare","Weigh costs, seasons and risks side by side."],["check","Price & Quote Check","Test a price or an agency quote before paying."],["trips","My Trips","Turn a copied journey into your own plan."]].map(([h,t,d],i)=>`<a class="card" href="#${h}"><div class="num">0${i+1}</div><h3>${t}</h3><div class="mut small">${d}</div></a>`).join("")}</div>
+  <div class="row between"><h2>${state.joined.length?"Your Circles":"Popular Circles"}</h2><a href="#circles">View all →</a></div><div class="grid">${top.map(circleCard).join("")}</div>
+  ${recent.length?`<h2>Latest posts</h2><div class="stack">${recent.map(p=>postCard(p,true)).join("")}</div>`:""}`;
+},
+circles(){
+  return `<div class="row between"><h1>Circles</h1><button data-act="new-circle">+ Create a Circle</button></div>
+  <div class="form"><label>Search<input id="q" placeholder="City or state" value="${esc(ui.q)}"></label>
+  <label>Region<select id="region">${opts(Object.fromEntries([["","All regions"],...[...new Set(circles().map(c=>c.region))].sort().map(r=>[r,r])]),ui.region)}</select></label>
+  <label>Show<select id="mine">${opts({"":"All Circles",1:"Joined only"},ui.mine?"1":"")}</select></label></div>
+  <div id="list"></div>`;
+},
+circle(id){
+  const c=circle(id); if(!c) return `<h1>Circle not found</h1><a href="#circles">Back to Circles</a>`;
+  const s=summary(id), j=state.joined.includes(id);
+  const now=s.all.filter(p=>p.type==="now"&&daysAgo(p.date)<=7);
+  const top=t=>s.all.filter(p=>p.type===t).slice(0,3);
+  const links=a=>a.map(p=>`<button class="sm alt" data-act="source" data-id="${esc(p.id)}">${esc(p.title)}</button>`).join(" ")||'<span class="mut">none yet</span>';
+  const list=s.all.filter(p=>!ui.type||p.type===ui.type);
+  return `<a href="#circles">← All Circles</a>
+  <div class="row between" style="margin-top:8px"><h1>${esc(c.name)}</h1><div class="row">
+  <button class="${j?"alt":""}" data-act="join" data-id="${esc(id)}">${j?"Joined ✓ (leave)":"Join Circle"}</button>
+  <button data-act="new-post" data-id="${esc(id)}">+ Add Post</button>
+  ${c.mine?`<button class="warn" data-act="del-circle" data-id="${esc(id)}">Delete Circle</button>`:""}</div></div>
+  <div class="mut">${esc(c.state)} · ${esc(c.region)} · ${esc(c.desc)}</div>
+  <div class="card" style="margin-top:14px"><h2 style="margin-top:0">Circle summary</h2>
+  <div class="small mut">Calculated from shared posts (not an AI model). Based on ${basis(s)}.</div>
+  <div class="stats" style="margin:10px 0">
+   <div class="stat">Typical cost / person / day<b>${s.day?inr(s.day):"–"}</b></div>
+   <div class="stat">3-day trip, 1 person<b>${s.day?inr(s.day*3):"–"}</b></div>
+   <div class="stat">Best time to visit<b>${esc(c.best||"Not added")}</b></div></div>
+  <p><b>Top places:</b> ${c.places.length?c.places.map(esc).join(", "):"Not added"}<br>
+  <b>Pros:</b> ${esc(c.pro||"Not added")}<br><b>Cons:</b> ${esc(c.con||"Not added")}<br><b>Risk to watch:</b> ${esc(c.risk||(s.risks[0]||{}).title||"None reported")}</p>
+  <div class="small"><b>Source trips:</b> ${links(s.trips.slice(0,4))}</div>
+  <div class="small" style="margin-top:6px"><b>Scam warnings:</b> ${links(top("scam"))}</div></div>
+  <div class="card" style="margin-top:12px"><h3>Right Now</h3>${now.length?now.map(p=>`<div>${esc(p.title)} <span class="mut small">(${ago(p.date)})</span></div>`).join(""):'<span class="mut">No updates in the last 7 days.</span>'}</div>
+  <h2>Posts</h2><div class="row" style="margin-bottom:12px">${[["","All"],...Object.entries(TYPES)].map(([k,v])=>`<button class="sm ${ui.type===k?"":"alt"}" data-act="filter" data-type="${k}">${v}</button>`).join("")}</div>
+  <div class="stack">${list.map(p=>postCard(p)).join("")||'<div class="card mut">No posts here yet. Be the first.</div>'}</div>`;
+},
+search(){
+  return `<h1>Budget Search</h1><form data-form="budget" class="card form">
+  <label>Total budget (₹)<input name="budget" type="number" min="500" value="15000" required></label>
+  <label>Days<input name="days" type="number" min="1" max="60" value="3" required></label>
+  <label>Travelers<input name="people" type="number" min="1" max="30" value="1" required></label>
+  <div class="full"><button>Find destinations</button> <span class="mut small">Excludes travel to and from the city.</span></div></form><div id="out"></div>`;
+},
+compare(){
+  return `<h1>Compare destinations</h1><form data-form="compare" class="card form">
+  <label>First<select name="a">${cityOpts("jaipur")}</select></label><label>Second<select name="b">${cityOpts("goa")}</select></label>
+  <label>Third (optional)<select name="c">${cityOpts("","None")}</select></label><div class="full"><button>Compare</button></div></form><div id="out"></div>`;
+},
+check(){
+  return `<h1>Price &amp; Quote Check</h1>
+  <h2>Fair Price Check</h2><form data-form="price" class="card form">
+  <label>City<select name="city">${cityOpts("jaipur")}</select></label>
+  <label>What are you paying for?<select name="item">${opts(Object.fromEntries(Object.entries(PRICE_ITEMS).map(([k,v])=>[k,v.label])))}</select></label>
+  <label>Price asked (₹)<input name="price" type="number" min="1" required></label>
+  <div class="full"><button>Check price</button></div></form><div id="out-price"></div>
+  <h2>Agency Quote Check</h2><form data-form="quote" class="card form">
+  <label>City<select name="city">${cityOpts("goa")}</select></label>
+  <label>Days<input name="days" type="number" min="1" max="60" value="3" required></label>
+  <label>Travelers<input name="people" type="number" min="1" max="50" value="2" required></label>
+  <label>Quoted total (₹)<input name="quote" type="number" min="1" required></label>
+  <div class="full"><button>Check quote</button></div></form><div id="out-quote"></div>`;
+},
+trips(){
+  return `<h1>My Trips</h1>${state.trips.length?`<div class="stack">${state.trips.map(t=>`<form class="card" data-form="trip" data-id="${esc(t.id)}">
+  <div class="form"><label class="full">Trip name<input name="title" value="${esc(t.title)}" required></label>
+  <label>Days<input name="days" type="number" min="1" value="${t.days}" required></label>
+  <label>Travelers<input name="people" type="number" min="1" value="${t.people}" required></label>
+  ${Object.entries(PARTS).map(([k,v])=>`<label>${v} (₹)<input name="${k}" type="number" min="0" value="${t.costs[k]||0}"></label>`).join("")}</div>
+  <div class="row between"><b>Total ${inr(total(t.costs))} · ${inr(total(t.costs)/t.people)} per person</b><div class="row">
+  <button type="button" class="sm alt" data-act="scale" data-id="${esc(t.id)}">Rescale to new days/travelers</button><button class="sm">Save</button>
+  <button type="button" class="sm warn" data-act="del-trip" data-id="${esc(t.id)}">Delete</button></div></div></form>`).join("")}</div>`
+  :`<div class="card">No trips yet. Open a <a href="#circles">Circle</a> and tap <b>Copy This Trip</b> on a trip budget.</div>`}`;
+},
+profile(){
+  const u=state.user, mine=posts().filter(p=>p.mine), joined=circles().filter(c=>state.joined.includes(c.id));
+  return `<div class="row">${u.photo?`<img class="avatar" src="${esc(u.photo)}" alt="Profile photo">`:`<div class="avatar">${esc([...u.name][0]||"T").toUpperCase()}</div>`}
+  <div><h1 style="margin:0">${esc(u.name)}</h1><div class="mut">${esc(u.home||"Home city not set")}</div>
+  ${u.localOf&&circle(u.localOf)?`<span class="tag o">Local of ${esc(circle(u.localOf).name)} (self-declared)</span>`:""} ${mine.some(p=>p.type==="trip")?'<span class="tag">Explorer (self-reported)</span>':""}</div></div>
+  <p>${esc(u.bio)}</p>
+  <div class="stats"><div class="stat">My posts<b>${mine.length}</b></div><div class="stat">Circles joined<b>${joined.length}</b></div><div class="stat">Saved trips<b>${state.trips.length}</b></div></div>
+  <h2>Edit profile</h2><form data-form="profile" class="card form">
+  <label>Name<input name="name" value="${esc(u.name)}" required maxlength="40"></label>
+  <label>Home city<input name="home" value="${esc(u.home)}" maxlength="40"></label>
+  <label>I am a local of<select name="localOf">${cityOpts(u.localOf,"Not a local of any Circle")}</select></label>
+  <label>Profile photo<input name="photo" type="file" accept="image/*"></label>
+  <label class="full">Bio<textarea name="bio" rows="2" maxlength="200">${esc(u.bio)}</textarea></label>
+  <div class="full"><button>Save profile</button></div></form>
+  <h2>My Circles</h2><div class="grid">${joined.map(circleCard).join("")||'<div class="card mut">You have not joined any Circle.</div>'}</div>
+  <h2>My posts</h2><div class="stack">${mine.map(p=>postCard(p,true)).join("")||'<div class="card mut">No posts yet.</div>'}</div>
+  <h2>Data</h2><div class="row"><button class="alt" data-act="export">Download my data</button><button class="warn" data-act="reset">Reset everything</button></div>
+  <p class="mut small">Posts, comments and Circles are public. Your profile, joined Circles and saved trips stay in this browser.</p>`;
+}};
+
+function drawList(){
+  const box=$("#list"); if(!box) return;
+  const q=ui.q.trim().toLowerCase();
+  const l=circles().filter(c=>(!q||(c.name+" "+c.state).toLowerCase().includes(q))&&(!ui.region||c.region===ui.region)&&(!ui.mine||state.joined.includes(c.id)));
+  box.innerHTML=`<p class="mut small">${l.length} Circle(s)</p><div class="grid">${l.map(circleCard).join("")}</div>${l.length?"":'<div class="card">No match. <button class="sm" data-act="new-circle">Create this Circle</button></div>'}`;
+}
+let lastHash="";
+function render(){
+  const h=location.hash.slice(1)||"home"; const open=[...document.querySelectorAll(".comments:not([hidden])")].map(e=>e.parentElement.id);
+  if(h!==lastHash){ui.type="";}
+  let name=h, arg="";
+  if(h.startsWith("c/")){name="circle";try{arg=decodeURIComponent(h.slice(2))}catch(e){arg=""}}
+  if(!pages[name]) name="home";
+  $("#app").innerHTML=(canSave?"":'<div class="note">This browser is blocking storage, so changes will be lost when you close the page.</div>')+(NOTES[status]?`<div class="note">${NOTES[status]}</div>`:"")+pages[name](arg);
+  drawList();
+  open.forEach(id=>{const e=document.getElementById(id);if(e)$(".comments",e).hidden=false});
+  document.querySelectorAll("#nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+(name==="circle"?"circles":name)));
+  if(h!==lastHash) scrollTo(0,0);
+  lastHash=h;
+}
+
+/* ---------- Dialogs ---------- */
+const dlg=$("#dlg");
+const dlgHead=t=>`<div class="row between"><h2 style="margin:0 0 12px">${t}</h2><button type="button" class="sm alt" data-act="close">Close</button></div>`;
+function newCircle(){
+  dlg.innerHTML=dlgHead("Create a Circle")+`<form data-form="circle" class="form">
+  <label>City / destination *<input name="name" required maxlength="40"></label>
+  <label>State *<input name="state" required maxlength="40"></label>
+  <label>Region<select name="region">${opts(Object.fromEntries(["North","South","East","West","Central","Northeast","Islands"].map(r=>[r,r])))}</select></label>
+  <label>Best time to visit<input name="best" placeholder="e.g. Oct–Mar" maxlength="30"></label>
+  <label>Top places (comma separated)<input name="places" maxlength="200"></label>
+  <label class="full">Short description<textarea name="desc" rows="2" maxlength="200"></textarea></label>
+  <div class="full"><button>Create and join</button></div></form>`;
+  dlg.showModal();
+}
+function newPost(id){
+  dlg.innerHTML=dlgHead("Add a post")+`<form data-form="post" class="form">
+  <label>Circle<select name="circle" required>${cityOpts(id,"Choose a city")}</select></label>
+  <label>Post type<select name="type" id="ptype">${opts(TYPES,TYPES[ui.type]?ui.type:"trip")}</select></label>
+  <label class="full">Title<input name="title" required maxlength="80"></label>
+  <label class="full">Details<textarea name="text" rows="3" maxlength="1500"></textarea></label>
+  <div class="full form" data-for="trip">
+   <label>Days<input name="days" type="number" min="1" max="90" value="3"></label>
+   <label>Travelers<input name="people" type="number" min="1" max="50" value="1"></label>
+   ${Object.entries(PARTS).map(([k,v])=>`<label>${v}, total ₹<input name="${k}" type="number" min="0"></label>`).join("")}</div>
+  <div class="full form" data-for="price">
+   <label>Item<select name="item">${opts(Object.fromEntries(Object.entries(PRICE_ITEMS).map(([k,v])=>[k,v.label])))}</select></label>
+   <label>Price paid ₹<input name="price" type="number" min="1"></label></div>
+  <label class="full">Photo (optional)<input name="photo" type="file" accept="image/*"></label>
+  <div class="full"><button>Publish post</button></div></form>`;
+  typeFields(); dlg.showModal();
+}
+function typeFields(){
+  const t=$("#ptype").value;
+  dlg.querySelectorAll("[data-for]").forEach(b=>{const on=b.dataset.for===t;b.hidden=!on;b.style.display=on?"":"none";b.querySelectorAll("input,select").forEach(i=>i.disabled=!on)});
+  const f=$('[name="photo"]',dlg); f.required=t==="photo";
+}
+
+/* ---------- Events ---------- */
+const actions={
+  close(){dlg.close()},
+  "new-circle"(){newCircle()},
+  "new-post"(b){newPost(b.dataset.id||"")},
+  join(b){const id=b.dataset.id,i=state.joined.indexOf(id);i<0?state.joined.push(id):state.joined.splice(i,1);save();render();toast(i<0?"Joined "+circle(id).name:"Left "+circle(id).name)},
+  like(b){const id=b.dataset.id,i=state.likes.indexOf(id);i<0?state.likes.push(id):state.likes.splice(i,1);save();render()},
+  "toggle-com"(b){const c=$(".comments",b.closest("article"));c.hidden=!c.hidden},
+  filter(b){ui.type=b.dataset.type;render()},
+  source(b){const id=b.dataset.id;if(!document.getElementById("p-"+id)){ui.type="";render()}const e=document.getElementById("p-"+id);if(e){e.scrollIntoView({block:"center"});e.classList.add("flash");setTimeout(()=>e.classList.remove("flash"),1500)}},
+  copy(b){const p=posts().find(x=>x.id===b.dataset.id);state.trips.unshift({id:"t"+Date.now(),title:"Copy of "+p.title,circle:p.circle,days:p.days,people:p.people,costs:{...p.costs},base:{days:p.days,people:p.people,costs:{...p.costs}}});if(save()||!canSave){location.hash="trips";toast("Trip copied. Adjust it for your plan.")}},
+  async "del-post"(b){if(!canWrite()||!confirm("Delete this post?"))return;const id=b.dataset.id;if(!await write(db.from("posts").delete().eq("id",id)))return;state.posts=state.posts.filter(p=>p.id!==id);delete state.comments[id];save();render()},
+  async "del-circle"(b){if(!canWrite())return;const id=b.dataset.id;
+    if(postsOf(id).some(p=>!p.mine))return toast("Others have posted here, so this Circle cannot be deleted");
+    if(!confirm("Delete this Circle and its posts?"))return;
+    if(!await write(db.from("posts").delete().eq("user_id",uid).filter("data->>circle","eq",id)))return;
+    const {data,error}=await db.from("circles").delete().eq("id",id).select();
+    if(error||!data.length)return toast("This Circle could not be deleted");
+    state.circles=state.circles.filter(c=>c.id!==id);state.posts=state.posts.filter(p=>p.circle!==id);state.joined=state.joined.filter(x=>x!==id);if(state.user.localOf===id)state.user.localOf="";save();location.hash="circles"},
+  scale(b){const t=state.trips.find(x=>x.id===b.dataset.id),f=b.closest("form"),d=+f.elements.days.value,n=+f.elements.people.value;
+    if(!(d>=1&&n>=1))return toast("Enter valid days and travelers");
+    // simple assumption: every cost grows with days and travelers
+    const k=(d*n)/(t.base.days*t.base.people);
+    for(const key in PARTS)t.costs[key]=Math.round((t.base.costs[key]||0)*k);
+    t.days=d;t.people=n;save();render();toast("Costs rescaled from the original trip")},
+  "del-trip"(b){if(!confirm("Delete this trip?"))return;state.trips=state.trips.filter(t=>t.id!==b.dataset.id);save();render()},
+  export(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({...personal(),posts:state.posts.filter(p=>p.mine)},null,2)],{type:"application/json"}));a.download="wayzi-data.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},
+  reset(){if(!confirm("Erase your profile and saved trips on this browser? Public posts stay online."))return;
+    const {circles,posts,comments}=state;state=Object.assign(fresh(),{circles,posts,comments});
+    try{localStorage.removeItem(OLD_KEY)}catch(e){}
+    save();location.hash="home";render()}
+};
+
+const forms={
+  find(f,d){
+    const q=d.city.trim().toLowerCase(), c=circles().find(x=>x.name.toLowerCase()===q)||circles().find(x=>x.name.toLowerCase().startsWith(q));
+    if(c) location.hash="c/"+encodeURIComponent(c.id); else {ui.q=d.city.trim();ui.region="";ui.mine=false;location.hash="circles"}
+  },
+  async circle(f,d){
+    const name=d.name.trim(), id=slug(name);
+    if(!id||!d.state.trim()) return toast("Enter a city name and state");
+    if(circle(id)){dlg.close();location.hash="c/"+encodeURIComponent(id);return toast("That Circle already exists")}
+    if(!canWrite()) return;
+    const c={name,state:d.state.trim(),region:d.region,icon:"",best:d.best.trim(),places:d.places.split(",").map(x=>x.trim()).filter(Boolean),pro:"",con:"",risk:"",desc:d.desc.trim()};
+    if(!await write(db.from("circles").insert({id,data:c}))) return;
+    state.circles.unshift({id,mine:true,pro:"",con:"",risk:"",...c});
+    state.joined.push(id);save();dlg.close();location.hash="c/"+encodeURIComponent(id);toast("Circle created");
+  },
+  async post(f,d){
+    if(!d.title.trim()) return toast("Add a title");
+    const p={id:"u"+crypto.randomUUID(),mine:true,ts:Date.now(),circle:d.circle,type:d.type,title:d.title.trim(),text:d.text.trim(),author:state.user.name,date:iso(Date.now()),local:state.user.localOf===d.circle};
+    if(d.type==="trip"){
+      p.days=+d.days;p.people=+d.people;p.costs={};for(const k in PARTS)p.costs[k]=+d[k]||0;
+      if(!(p.days>=1&&p.people>=1&&total(p.costs)>0)) return toast("Enter days, travelers and at least one cost");
+    }
+    if(d.type==="price"){p.item=d.item;p.price=+d.price;if(!(p.price>0))return toast("Enter the price you paid")}
+    const btn=f.querySelector("button:not([type])");btn.disabled=true;
+    try{p.photo=await readImage(f.elements.photo.files[0],900)}catch(e){btn.disabled=false;return toast("That image could not be read")}
+    const {id,mine,...data}=p;
+    if(!canWrite()||!await write(db.from("posts").insert({id,data}))){btn.disabled=false;return}
+    state.posts.unshift(p);
+    dlg.close();ui.type="";
+    const target="c/"+encodeURIComponent(p.circle);
+    if(location.hash.slice(1)===target) render(); else location.hash=target;
+    toast("Post published");
+  },
+  async comment(f,d){const t=d.text.trim(),id=f.dataset.id;if(!t||!canWrite())return;
+    if(!await write(db.from("comments").insert({post_id:id,author:state.user.name,body:t})))return;
+    (state.comments[id]??=[]).push({by:state.user.name,text:t});render()},
+  async profile(f,d){
+    let photo=state.user.photo;
+    try{const file=f.elements.photo.files[0];if(file)photo=await readImage(file,240)}catch(e){return toast("That image could not be read")}
+    state.user={name:d.name.trim()||"Traveler",home:d.home.trim(),bio:d.bio.trim(),localOf:d.localOf,photo};
+    if(save()){render();toast("Profile saved")}
+  },
+  budget(f,d){
+    const limit=+d.budget, days=+d.days, n=+d.people;
+    const l=circles().map(c=>({c,s:summary(c.id)})).filter(x=>x.s.day).map(x=>({...x,cost:x.s.day*days*n})).filter(x=>x.cost<=limit).sort((a,b)=>a.cost-b.cost);
+    if(!posts().some(p=>p.type==="trip")) return $("#out").innerHTML='<div class="card" style="margin-top:16px">No trip budgets have been shared yet. Destinations appear here once travelers post what they paid.</div>';
+    $("#out").innerHTML=`<h2>${l.length} destination(s) within ${inr(limit)}</h2><div class="grid">${l.map(x=>`<div class="card"><h3>${esc(x.c.name)}</h3><div><b>${inr(x.cost)}</b> estimated</div><div class="mut small">${inr(limit-x.cost)} left over · ${basis(x.s)}</div><a class="btn sm" href="#c/${encodeURIComponent(x.c.id)}">Open Circle</a></div>`).join("")}</div>${l.length?"":'<div class="card">Nothing fits. Try fewer days or a higher budget.</div>'}`;
+  },
+  compare(f,d){
+    const l=[...new Set([d.a,d.b,d.c].filter(Boolean))].map(circle);
+    if(l.length<2) return toast("Choose two different destinations");
+    const row=(label,fn)=>`<tr><th>${label}</th>${l.map(c=>`<td>${fn(c,summary(c.id))}</td>`).join("")}</tr>`;
+    $("#out").innerHTML=`<div class="scroll" style="margin-top:14px"><table>${row("Destination",c=>`<a href="#c/${encodeURIComponent(c.id)}">${esc(c.name)}</a>`)}
+    ${row("Per person per day",(c,s)=>s.day?inr(s.day):"–")}${row("Best time",c=>esc(c.best||"–"))}${row("Top places",c=>esc(c.places.join(", ")||"–"))}
+    ${row("Pros",c=>esc(c.pro||"–"))}${row("Cons",c=>esc(c.con||"–"))}${row("Risk",(c,s)=>esc(c.risk||(s.risks[0]||{}).title||"–"))}${row("Based on",(c,s)=>basis(s))}</table></div>`;
+  },
+  price(f,d){
+    const price=+d.price;
+    const v=postsOf(d.city).filter(p=>p.type==="price"&&p.item===d.item).map(p=>p.price);
+    if(v.length<3) return $("#out-price").innerHTML=`<div class="verdict mid">Not enough data yet.<div class="small">${v.length} of 3 price reports needed. Add a "Price paid" post in this Circle.</div></div>`;
+    const lo=Math.min(...v), hi=Math.max(...v), src=`${v.length} price reports posted in this Circle`;
+    const [cls,msg]=price>hi*1.25?["bad","Looks overpriced. Negotiate or compare before paying."]:price>hi?["mid","A little high."]:price<lo*.6?["mid","Unusually cheap. Check what is included."]:["good","Looks fair."];
+    $("#out-price").innerHTML=`<div class="verdict ${cls}">${msg}<div class="small">${inr(price)} asked. Compared with ${inr(lo)}–${inr(hi)} from ${src}.</div></div>`;
+  },
+  quote(f,d){
+    const s=summary(d.city), days=+d.days, n=+d.people, q=+d.quote;
+    if(!s.day) return $("#out-quote").innerHTML=`<div class="verdict mid">No trip budgets for this city yet, so the quote cannot be checked.</div>`;
+    const est=s.day*days*n, pct=Math.round((q/est-1)*100);
+    const [cls,msg]=pct>40?["bad","Much higher than shared trips. Ask for an itemised quote."]:pct>15?["mid","Higher than shared trips."]:pct<-35?["mid","Very low. Check for hidden charges."]:["good","In line with shared trips."];
+    $("#out-quote").innerHTML=`<div class="verdict ${cls}">${msg}<div class="small">Quote ${inr(q)} vs estimate ${inr(est)} (${pct>=0?"+":""}${pct}%). Based on ${basis(s)}. Check whether the quote includes travel to the city; the estimate does not.</div></div>`;
+  },
+  trip(f,d){const t=state.trips.find(x=>x.id===f.dataset.id);t.title=d.title.trim()||t.title;t.days=+d.days;t.people=+d.people;for(const k in PARTS)t.costs[k]=+d[k]||0;
+    t.base={days:t.days,people:t.people,costs:{...t.costs}};save();render();toast("Trip saved")}
+};
+
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b)actions[b.dataset.act](b)});
+document.addEventListener("submit",e=>{const f=e.target.closest("[data-form]");if(!f)return;e.preventDefault();forms[f.dataset.form](f,Object.fromEntries(new FormData(f)))});
+document.addEventListener("input",e=>{if(e.target.id==="q"){ui.q=e.target.value;drawList()}});
+document.addEventListener("change",e=>{
+  if(e.target.id==="region"){ui.region=e.target.value;drawList()}
+  if(e.target.id==="mine"){ui.mine=!!e.target.value;drawList()}
+  if(e.target.id==="ptype")typeFields();
+});
+addEventListener("hashchange",()=>{if(dlg.open)dlg.close();render()});
+render();
+loadShared();
+</script>
+</body>
+</html>
